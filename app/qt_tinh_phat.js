@@ -167,6 +167,6 @@ $("#tb").addEventListener("keydown",e=>{const r=e.target.closest("tr[data-id]");
 $("#q").addEventListener("input",table);$("#qlv").addEventListener("change",table);
 if(!S.nph)S.nph=iso(TODAY);
 sync();table();
-window.QTP={H,S,LV,pick};
+window.QTP={H,S,LV,pick,sync:()=>sync(),base:h=>h.k==="nhom"?`${tr(h.r[0][0])} – ${tr(h.r[3][1])}`:h.k==="f"?`${tr(h.r[0])} – ${tr(h.r[1])}`:`${tr(h.r[0][1])} – ${tr(h.r[h.r.length-1][2])}`};
 }
 }

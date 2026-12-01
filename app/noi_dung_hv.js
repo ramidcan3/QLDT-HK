@@ -102,6 +102,7 @@ function render(){const q=document.getElementById("ndQ").value.trim().toLowerCas
   <div class="actions"><button class="btn ghost" type="button" data-ndpick="${e(x.h.id)}">Tính phạt hành vi này</button></div></details>`).join(""):`<p>Không có hành vi khớp “${e(q)}”.</p>`}
 document.getElementById("ndQ").addEventListener("input",render);document.getElementById("ndLv").addEventListener("change",render);
 list.addEventListener("click",ev=>{const b=ev.target.closest("[data-ndpick]");if(b&&window.QTP)QTP.pick(b.dataset.ndpick)});
+window.QT_ND=ND;
 render();
 // Nút "Xem nội dung hành vi" cạnh phần kết quả tính phạt
 const rTen=document.getElementById("rTen");

@@ -73,6 +73,9 @@ window.VB_open=function(id){const m=/^(\d+)(d?)-(\d+)([a-z]?)$/.exec(id||"");if(
   if(!V){pending=[n,m[3],m[4]||null];$("#nguyen-van").scrollIntoView({behavior:"smooth"});return}
   $("#nguyen-van").scrollIntoView({behavior:"smooth",block:"start"});setTimeout(()=>show(n,m[3],m[4]||null),300)};
 let pending=null;
+// Mở đúng điều, khoản, điểm (dùng cho mục Tra theo mô tả)
+window.VB_go=function(d,n,k,p){doc=d;seg();$("#vbQ").value="";$("#nguyen-van").scrollIntoView({behavior:"smooth",block:"start"});
+  if(!V){pending=[n,k||null,p||null];return}setTimeout(()=>show(n,k||null,p||null),300)};
 function fromHash(){const m=/^#vb-(339|123|281)-(\d+[a-z]?)$/.exec(location.hash);if(m&&V){doc=m[1];seg();show(m[2])}}
 $("#vbDoc").addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b||!V)return;doc=b.dataset.v;seg();cur=null;$("#vbQ").value?search():show(D().a.find(a=>a.h||doc==="281").n)});
 $("#vbToc").addEventListener("click",ev=>{const a=ev.target.closest("a[data-n]");if(!a)return;ev.preventDefault();$("#vbQ").value="";show(a.dataset.n);if(innerWidth<=900)$("#vbRead").scrollIntoView({behavior:"smooth",block:"start"})});
