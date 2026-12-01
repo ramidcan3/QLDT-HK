@@ -100,7 +100,7 @@ function sign_(payload) {
   if (!secret) throw err_('NOT_SETUP', 'Hệ thống chưa được khởi tạo (chạy khoiTaoHeThong)');
   return Utilities.base64EncodeWebSafe(Utilities.computeHmacSha256Signature(payload, secret));
 }
-function hash_(salt, password) { return Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, salt + '|' + password, Utilities.Charset.UTF_8)); }
+function hash_(salt, password) { return 'h' + Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, salt + '|' + password, Utilities.Charset.UTF_8).map(function (b) { return ('0' + (b & 255).toString(16)).slice(-2); }).join(''); }
 function publicUser_(u) { return { username: u.ten_dang_nhap, ho_ten: u.ho_ten, don_vi: u.don_vi, vai_tro: u.vai_tro }; }
 function isManager_(u) { return u.vai_tro === 'quan_ly' || u.vai_tro === 'admin'; }
 function findUser_(username) {
@@ -429,4 +429,12 @@ function menuKhoaNguoiDung() {
     ui.alert('Người dùng ' + name + ': ' + (nv === 'khoa' ? 'đã khóa' : 'đã mở khóa')); return;
   }
   ui.alert('Không tìm thấy người dùng ' + name);
+}
+/** Đặt lại mật khẩu admin: sửa MAT_KHAU rồi chọn hàm này, bấm ▷ Chạy. Không cần triển khai lại. */
+function DAT_MAT_KHAU_ADMIN() {
+  var MAT_KHAU = '123456';   // ← SỬA MẬT KHẨU Ở ĐÂY (tối thiểu 6 ký tự), rồi chạy hàm này
+  Logger.log(themNguoiDung('admin', MAT_KHAU, 'Quản trị', 'Phường Hòa Khánh', 'admin'));
+  CacheService.getScriptCache().remove('fail_admin');
+  var u = findUser_('admin');
+  Logger.log(u && u.trang_thai === 'hoat_dong' && hash_(u.salt, MAT_KHAU) === u.mat_khau_hash ? 'KIỂM TRA: mật khẩu admin khớp, đã mở khóa. Bảng: ' + ss_().getUrl() : 'KIỂM TRA: LỖI - không đọc lại được tài khoản admin');
 }
