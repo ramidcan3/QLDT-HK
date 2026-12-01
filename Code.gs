@@ -20,7 +20,7 @@
  */
 
 var CFG = {
-  VERSION: '1.0',
+  VERSION: '1.1',
   TZ: 'Asia/Ho_Chi_Minh',
   SHEET_USER: 'NguoiDung',
   TOKEN_DAYS: 30,
@@ -69,6 +69,12 @@ function login_(username, password) {
   var cache = CacheService.getScriptCache(), failKey = 'fail_' + username, fails = Number(cache.get(failKey) || 0);
   if (fails >= CFG.MAX_FAIL) throw err_('LOCKED', 'Sai mật khẩu quá ' + CFG.MAX_FAIL + ' lần. Thử lại sau ' + CFG.LOCK_MINUTES + ' phút.');
   var u = findUser_(username);
+  // Lần đầu: chưa có quản trị viên nào → đăng nhập "admin" sẽ tạo tài khoản admin bằng mật khẩu vừa nhập.
+  if (!u && username === 'admin' && !coQuanTri_()) {
+    if (password.length < 6) throw err_('BAD_LOGIN', 'Lần đầu đăng nhập: đặt mật khẩu tối thiểu 6 ký tự');
+    themNguoiDung('admin', password, 'Quản trị', 'Phường Hòa Khánh', 'admin');
+    u = findUser_('admin');
+  }
   if (!u || u.trang_thai !== 'hoat_dong' || hash_(u.salt, password) !== u.mat_khau_hash) {
     cache.put(failKey, String(fails + 1), CFG.LOCK_MINUTES * 60);
     throw err_('BAD_LOGIN', 'Sai tên đăng nhập hoặc mật khẩu');
@@ -351,6 +357,18 @@ function onOpen() {
     .addItem('3. Khóa / mở khóa người dùng', 'menuKhoaNguoiDung')
     .addItem('4. Tạo tài khoản từ trang TaoTaiKhoan', 'taoTaiKhoan')
     .addToUi();
+}
+function coQuanTri_() {
+  return readSheet_(CFG.SHEET_USER, COLS_USER).some(function (r) { return r.vai_tro === 'admin' && r.trang_thai === 'hoat_dong'; });
+}
+/** Xóa tài khoản admin và mở khóa đăng nhập. Sau đó đăng nhập trên web bằng "admin" + mật khẩu mới để tạo lại. */
+function datLaiQuanTri() {
+  var sh = sheet_(CFG.SHEET_USER, COLS_USER), rows = readSheet_(CFG.SHEET_USER, COLS_USER), n = 0;
+  for (var i = rows.length - 1; i >= 0; i--) if (rows[i].vai_tro === 'admin' || rows[i].ten_dang_nhap === 'admin') { sh.deleteRow(i + 2); n++; }
+  CacheService.getScriptCache().remove('fail_admin');
+  var msg = 'Đã xóa ' + n + ' tài khoản quản trị và mở khóa. Mở trang web, đăng nhập "admin" với mật khẩu mới (tối thiểu 6 ký tự) để tạo lại.';
+  Logger.log(msg); try { SpreadsheetApp.getUi().alert(msg); } catch (x) { }
+  return msg;
 }
 function khoiTaoHeThong() {
   var props = PropertiesService.getScriptProperties(), ss = null;
