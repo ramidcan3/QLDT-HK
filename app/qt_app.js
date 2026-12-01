@@ -46,7 +46,7 @@ function openLogin() { $('#loginBox').hidden = false; $('#lgMsg').textContent = 
 $('#lgX').addEventListener('click', () => { $('#loginBox').hidden = true; });
 $('#loginForm').addEventListener('submit', async e => {
   e.preventDefault(); $('#lgMsg').textContent = 'Đang đăng nhập…';
-  try { const d = await call({ action: 'login', username: $('#lgU').value.trim(), password: $('#lgP').value }); localStorage.setItem(SK, JSON.stringify({ token: d.token, expires: d.expires, user: d.user })); $('#lgP').value = ''; $('#loginBox').hidden = true; renderWho(); load(); }
+  try { const d = await call({ action: 'login', username: $('#lgU').value.trim(), password: $('#lgP').value }); localStorage.setItem(SK, JSON.stringify({ token: d.token, expires: d.expires, user: d.user })); $('#lgP').value = ''; $('#loginBox').hidden = true; renderWho(); if (!curCase) showHome(); load(); }
   catch (err) { $('#lgMsg').textContent = err.message; }
 });
 
@@ -58,7 +58,7 @@ let baseName = 'Giao thông'; try { const v = localStorage.getItem('qt_nen'); if
 BASE[baseName].addTo(map);
 map.on('baselayerchange', e => { try { localStorage.setItem('qt_nen', e.name); } catch (x) { } });
 const L_RANH = L.layerGroup().addTo(map), L_DUONG = L.layerGroup().addTo(map), L_DIEM = L.layerGroup().addTo(map), L_KIET = L.layerGroup(), L_VV = L.layerGroup().addTo(map), L_NV = L.layerGroup().addTo(map), L_SEL = L.layerGroup().addTo(map);
-const ctrl = L.control.layers(BASE, { 'Ranh phường': L_RANH, 'Đường TTQLHT, ĐT': L_DUONG, 'Cầu, cọc Km, PCTT': L_DIEM, 'Kiệt, hẻm (OSM – bấm xem tên, chiều dài)': L_KIET, 'Vụ việc': L_VV, 'Nhiệm vụ': L_NV }, { collapsed: window.innerWidth < 900 }).addTo(map);
+const ctrl = L.control.layers(BASE, { 'Ranh phường': L_RANH, 'Đường TTQLHT, ĐT': L_DUONG, 'Cầu, cọc Km, PCTT': L_DIEM, 'Kiệt, hẻm (OSM)': L_KIET, 'Vụ việc': L_VV, 'Nhiệm vụ': L_NV }, { collapsed: true }).addTo(map);
 L.control.scale({ imperial: false }).addTo(map);
 // GPS
 let gpsMk = null, gpsAcc = null, gpsPos = null, gpsWatch = null;
@@ -175,7 +175,7 @@ const canEditCase = c => !!me && (isMgr() || c.nguoi_tao === me.username);
 async function load() {
   if (!session()) { renderWho(); refresh(); return; }
   $('#dbNote').textContent = 'Đang tải vụ việc, nhiệm vụ…';
-  try { const d = await call({ action: 'qt_list' }); cases = d.vuviec || []; tasks = d.nhiemvu || []; loaded = true; $('#dbNote').textContent = `Lưu trong Google Sheet của Trung tâm · cập nhật lúc ${new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })}.`; }
+  try { const d = await call({ action: 'qt_list' }); cases = d.vuviec || []; tasks = d.nhiemvu || []; loaded = true; $('#dbNote').textContent = `Đã lưu trên Google Sheet · cập nhật lúc ${new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })}.`; }
   catch (err) { $('#dbNote').textContent = 'Chưa tải được: ' + err.message; }
   refresh(); if (curCase) { const c = caseById(curCase); if (c && !side.contains(document.activeElement)) showCase(c); }
 }
