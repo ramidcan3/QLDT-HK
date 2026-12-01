@@ -79,3 +79,12 @@ Khóa hoặc đổi mật khẩu tài khoản: dùng menu **⚖ Quy tắc phư�
 
 ## Link mở sẵn một vụ việc
 `https://ramidcan3.github.io/QLDT-HK/?vv=VV-20261201-001`: gửi cho cán bộ đã đăng nhập.
+
+## Tra theo mô tả vụ việc (thêm 01/12/2026)
+- Mục **Tra theo mô tả** (thanh trên cùng): gõ sự việc bằng lời thường, trang tìm hành vi gần nhất trong 54 hành vi của phần tính phạt và các khoản, điểm nguyên văn gần nhất trong NĐ 339/2026, NĐ 123/2024, NĐ 281/2026.
+- Ghi diện tích (m², ha), "công ty"/"tổ chức", "đang xây"/"đã xong" → bấm **Tính mức phạt** sẽ điền sẵn.
+- Từ ngữ hiện trường được quy đổi sang từ trong nghị định bằng bảng `SYN` trong `app/tim_hanh_vi.js`; thêm cách nói mới vào bảng này.
+- Vỉa hè, lòng đường, quảng cáo, rác: trang báo là chưa có nghị định tương ứng.
+
+## Khi sửa file trên GitHub
+Sau khi sửa file trong thư mục `app/`, đổi số `?v=...` ở các dòng `<script>`, `<link>` trong `index.html` (ví dụ tăng thêm 1) để trình duyệt của mọi người tải bản mới ngay.
