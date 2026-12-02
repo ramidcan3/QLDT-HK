@@ -88,3 +88,12 @@ Khóa hoặc đổi mật khẩu tài khoản: dùng menu **⚖ Quy tắc phư�
 
 ## Khi sửa file trên GitHub
 Sau khi sửa file trong thư mục `app/`, đổi số `?v=...` ở các dòng `<script>`, `<link>` trong `index.html` (ví dụ tăng thêm 1) để trình duyệt của mọi người tải bản mới ngay.
+
+## Lớp dữ liệu IOC Đà Nẵng (chuẩn bị 02/12/2026)
+- Nguồn: Bản đồ số tổ dân phố phường Hòa Khánh, https://ioc.danang.gov.vn/hoakhanh.
+- Khi có tệp `app/ioc_hk.json`, bản đồ tự thêm các lớp: **Tổ dân phố** (bật sẵn, nhãn hiện khi phóng to), **Sử dụng đất**, **Giao thông**, **Điểm ngập**, **Tài nguyên cơ sở**. Chưa có tệp thì trang chạy như cũ.
+- Bấm một điểm trên bản đồ: hiện tổ dân phố và loại đất tại điểm đó; đất nông nghiệp thì nhắc xét thêm hành vi chuyển mục đích (Đ8, Đ10 NĐ 123).
+- Ghi vụ việc mới: ô địa chỉ tự điền "Tổ dân phố …", khung bên ghi loại đất.
+- Tạo tệp: lưu phản hồi thô của từng truy vấn IOC vào một thư mục (`todanphogeojson.json`, `todanpho.json`, `sudungdat.json`, `giaothong.json`, `diemngap.json`, `tainguyencoso.json`), rồi chạy `python3 tools/ioc_import.py <thư mục>`.
+- Không đưa họ tên, số điện thoại cán bộ tổ dân phố vào tệp (kho GitHub công khai); công cụ tự bỏ các trường này.
+- Loại đất theo IOC chỉ để tham khảo; lập hồ sơ phải đối chiếu hồ sơ địa chính.

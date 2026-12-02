@@ -60,6 +60,8 @@ map.on('baselayerchange', e => { try { localStorage.setItem('qt_nen', e.name); }
 const L_RANH = L.layerGroup().addTo(map), L_DUONG = L.layerGroup().addTo(map), L_DIEM = L.layerGroup().addTo(map), L_KIET = L.layerGroup(), L_VV = L.layerGroup().addTo(map), L_NV = L.layerGroup().addTo(map), L_SEL = L.layerGroup().addTo(map);
 const ctrl = L.control.layers(BASE, { 'Ranh phường': L_RANH, 'Đường TTQLHT, ĐT': L_DUONG, 'Cầu, cọc Km, PCTT': L_DIEM, 'Kiệt, hẻm (OSM)': L_KIET, 'Vụ việc': L_VV, 'Nhiệm vụ': L_NV }, { collapsed: true }).addTo(map);
 L.control.scale({ imperial: false }).addTo(map);
+window.QT_MAP = { map, ctrl };
+const iocHtml = (lat, lng) => (window.QT_IOC && QT_IOC.ready && isFinite(lat)) ? QT_IOC.html(lat, lng) : '';
 // GPS
 let gpsMk = null, gpsAcc = null, gpsPos = null, gpsWatch = null;
 const Gps = L.Control.extend({ options: { position: 'topleft' }, onAdd() { const b = L.DomUtil.create('button', 'leaflet-bar qt-gps'); b.type = 'button'; b.title = 'Vị trí của tôi'; b.setAttribute('aria-label', 'Vị trí của tôi'); b.textContent = '◎'; L.DomEvent.on(b, 'click', e => { L.DomEvent.stop(e); locate(true); }); return b; } });
@@ -209,7 +211,7 @@ function showCase(c) {
     <div class="stpm">${st.x ? `<span>Ngày làm <input type="date" data-sd="${k}" value="${esc(st.d || '')}"${ed}></span>` : `<span>Hạn <input type="date" data-sh="${k}" value="${esc(due || '')}"${ed}></span>`}${dl ? `<b class="${dl.late ? 'lt' : 'ok2'}">${esc(dl.t)}</b>` : ''}</div>${cfg && cfg.note && !st.x ? `<p class="hint" style="margin:2px 0 0;padding-left:32px">${esc(cfg.note)}</p>` : ''}</div>`; }).join('');
   const anh = (c.anh || []).map((a, i) => `<button type="button" class="thumb" data-ph="${i}" aria-label="Xem ảnh ${i + 1}"><img src="${esc(a.thumb)}" alt="Ảnh hiện trường ${i + 1}" loading="lazy" referrerpolicy="no-referrer"></button>`).join('');
   const tk = tasks.filter(x => x.vv === c.id);
-  side.innerHTML = `<h4>${esc(c.dc || 'Vụ việc chưa ghi địa chỉ')}</h4><p class="sub"><span class="st st${c.tt | 0}">${ST[c.tt | 0]}</span> · ${esc(c.id)} · lập ${esc(fmtN(c.ngay))} · ${done}/${tp.length} bước</p>
+  side.innerHTML = `<h4>${esc(c.dc || 'Vụ việc chưa ghi địa chỉ')}</h4><p class="sub"><span class="st st${c.tt | 0}">${ST[c.tt | 0]}</span> · ${esc(c.id)} · lập ${esc(fmtN(c.ngay))} · ${done}/${tp.length} bước</p>${iocHtml(c.lat, c.lng)}
   <table class="kv"><tr><td>Hành vi</td><td>${esc(c.hvT)}</td></tr><tr><td>Căn cứ</td><td>${esc(c.cc)}</td></tr><tr><td>Khung phạt</td><td>${esc(c.khung || '–')}</td></tr><tr><td>Đối tượng</td><td>${esc(c.dtg || '–')}</td></tr><tr><td>Ghi chú</td><td>${esc(c.ghi || '–')}</td></tr><tr><td>Người ghi</td><td>${esc(c.tao || '–')}${c.sua_boi ? ' · sửa: ' + esc(c.sua_boi) : ''}</td></tr></table>
   <details open class="sec"><summary>Các bước xử lý</summary><div class="steps">${steps}</div></details>
   <details open class="sec"><summary>Ảnh hiện trường (${(c.anh || []).length})</summary><div class="thumbs">${anh || '<p class="hint" style="margin:0">Chưa có ảnh.</p>'}</div>
@@ -220,8 +222,8 @@ function showCase(c) {
 }
 function showForm(c) {
   curCase = null; const H = window.QTP ? QTP.H : [], LV = window.QTP ? QTP.LV : {};
-  side.innerHTML = `<h4>${c.id ? 'Sửa vụ việc' : 'Ghi vụ việc mới'}</h4><p class="sub">Tọa độ ${c.lat.toFixed(5)}, ${c.lng.toFixed(5)} · ${gmap(c.lat, c.lng)}</p>
-  <form id="fCase"><label for="fDc">Vị trí, địa chỉ</label><input id="fDc" value="${esc(c.dc || '')}" placeholder="Số nhà, tên đường, tổ dân phố">
+  side.innerHTML = `<h4>${c.id ? 'Sửa vụ việc' : 'Ghi vụ việc mới'}</h4><p class="sub">Tọa độ ${c.lat.toFixed(5)}, ${c.lng.toFixed(5)} · ${gmap(c.lat, c.lng)}</p>${iocHtml(c.lat, c.lng)}
+  <form id="fCase"><label for="fDc">Vị trí, địa chỉ</label><input id="fDc" value="${esc(c.dc || ((window.QT_IOC && QT_IOC.ready && (QT_IOC.at(c.lat, c.lng) || {}).tdp) ? 'Tổ dân phố ' + QT_IOC.at(c.lat, c.lng).tdp.replace(/^tổ( dân phố)?\s*/i, '') : ''))}" placeholder="Số nhà, tên đường, tổ dân phố">
   <label for="fHv">Hành vi vi phạm</label><select id="fHv">${Object.entries(LV).map(([k, v]) => `<optgroup label="${esc(v)}">${H.filter(h => h.lv === k).map(h => `<option value="${h.id}"${h.id === c.hv ? ' selected' : ''}>${esc(h.t)}</option>`).join('')}</optgroup>`).join('')}</select>
   <label for="fKh">Khung phạt</label><input id="fKh" value="${esc(c.khung || '')}" placeholder="Lấy từ phần tính phạt">
   <label for="fDt">Đối tượng (tên, địa chỉ)</label><input id="fDt" value="${esc(c.dtg || '')}">
@@ -314,7 +316,7 @@ function renderDue() { const lim = addDays(today(), 14), L2 = dueItems().filter(
 function startPick(d) { draft = d; $('#mPick').hidden = false; $('#qtMap').style.cursor = 'crosshair'; $('#ban-do').scrollIntoView({ behavior: 'smooth' }); }
 function endPick() { $('#mPick').hidden = true; $('#qtMap').style.cursor = ''; }
 function placed(lat, lng) { endPick(); const d = { ...(draft || {}), lat, lng }; if (d.kind === 'task') { draft = null; drawPins(); delete d.kind; showTaskForm(d); } else { draft = d; drawPins(); showForm(d); } }
-map.on('click', e => { if (!$('#mPick').hidden) return placed(e.latlng.lat, e.latlng.lng); showHome(); });
+map.on('click', e => { if (!$('#mPick').hidden) return placed(e.latlng.lat, e.latlng.lng); showHome(); const h = iocHtml(e.latlng.lat, e.latlng.lng); if (h) L.popup({ maxWidth: 300 }).setLatLng(e.latlng).setContent(h).openOn(map); });
 $('#mPickX').addEventListener('click', () => { endPick(); draft = null; drawPins(); });
 $('#mPickGps').addEventListener('click', () => locate(true, p => placed(p[0], p[1])));
 const fromCalc = () => { if (!window.QTP) return {}; const h = QTP.H.find(x => x.id === QTP.S.hv) || {}; return { hv: h.id, khung: $('#rKhung') ? $('#rKhung').textContent : '' }; };
